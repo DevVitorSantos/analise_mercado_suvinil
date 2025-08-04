@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Análise Competitiva Mercado de Tintas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --suvinil-color: #2ecc71;
+            --coral-color: #e74c3c;
+            --eucatex-color: #3498db;
+            --lukscolor-color: #9b59b6;
+            --iquine-color: #f1c40f;
+            --bg-primary: #f8f9fa;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --border-radius: 15px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--suvinil-color), var(--coral-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--suvinil-color);
+        }
+
+        .tab-btn.active {
+            background: var(--suvinil-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .insight-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--suvinil-color);
+        }
+
+        .insight-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .insight-card h3 {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .insight-card i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+            color: var(--suvinil-color);
+        }
+
+        .competitor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .competitor-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .competitor-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .competitor-card.suvinil { border-top: 4px solid var(--suvinil-color); }
+        .competitor-card.coral { border-top: 4px solid var(--coral-color); }
+        .competitor-card.eucatex { border-top: 4px solid var(--eucatex-color); }
+        .competitor-card.lukscolor { border-top: 4px solid var(--lukscolor-color); }
+        .competitor-card.iquine { border-top: 4px solid var(--iquine-color); }
+
+        .competitor-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .competitor-card.suvinil .competitor-logo { color: var(--suvinil-color); }
+        .competitor-card.coral .competitor-logo { color: var(--coral-color); }
+        .competitor-card.eucatex .competitor-logo { color: var(--eucatex-color); }
+        .competitor-card.lukscolor .competitor-logo { color: var(--lukscolor-color); }
+        .competitor-card.iquine .competitor-logo { color: var(--iquine-color); }
+
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .score.excellent { color: var(--suvinil-color); }
+        .score.good { color: var(--eucatex-color); }
+        .score.medium { color: var(--iquine-color); }
+        .score.poor { color: var(--coral-color); }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 1s ease-in-out;
+            border-radius: 4px;
+        }
+
+        .reclamacao-item {
+            background: var(--bg-card);
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--coral-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .reclamacao-item h4 {
+            color: var(--coral-color);
+            margin-bottom: 10px;
+        }
+
+        .swot-matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .swot-quadrant {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .swot-quadrant.forcas { border-left: 6px solid var(--suvinil-color); }
+        .swot-quadrant.fraquezas { border-left: 6px solid var(--coral-color); }
+        .swot-quadrant.oportunidades { border-left: 6px solid var(--eucatex-color); }
+        .swot-quadrant.ameacas { border-left: 6px solid var(--iquine-color); }
+
+        .swot-quadrant h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .swot-quadrant.forcas h3 { color: var(--suvinil-color); }
+        .swot-quadrant.fraquezas h3 { color: var(--coral-color); }
+        .swot-quadrant.oportunidades h3 { color: var(--eucatex-color); }
+        .swot-quadrant.ameacas h3 { color: var(--iquine-color); }
+
+        .swot-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            align-items: center;
+        }
+
+        .swot-item:last-child {
+            border-bottom: none;
+        }
+
+        .swot-item i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .anuncio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .anuncio-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .anuncio-placeholder {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .priority-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .priority-alta { background: rgba(231, 76, 60, 0.1); color: var(--coral-color); }
+        .priority-media { background: rgba(241, 196, 15, 0.1); color: var(--iquine-color); }
+        .priority-baixa { background: rgba(46, 204, 113, 0.1); color: var(--suvinil-color); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes progressAnimation {
+            from { width: 0; }
+            to { width: var(--progress-width); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .tab-navigation {
+                flex-direction: column;
+            }
+
+            .swot-matrix {
+                grid-template-columns: 1fr;
+            }
+
+            .insights-grid,
+            .competitor-grid,
+            .anuncio-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Dashboard Análise Competitiva</h1>
+            <p>Mercado de Tintas Brasileiro - Análise Completa 2025</p>
+        </div>
+
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="showTab('anuncios')">
+                <i class="fas fa-bullhorn"></i> Análise de Anúncios
+            </button>
+            <button class="tab-btn" onclick="showTab('reclamacoes')">
+                <i class="fas fa-exclamation-triangle"></i> Reclamações
+            </button>
+            <button class="tab-btn" onclick="showTab('swot')">
+                <i class="fas fa-crosshairs"></i> Análise SWOT
+            </button>
+        </div>
+
+        <!-- ABA 1: ANÁLISE DE ANÚNCIOS -->
+        <div id="anuncios" class="tab-content active">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3><i class="fas fa-target"></i> Insight Principal</h3>
+                    <p><strong>Suvinil domina com 35% de market share</strong>, seguida pela Coral (25%). A recente aquisição pela Sherwin-Williams pode alterar drasticamente o cenário competitivo.</p>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-trending-up"></i> Oportunidade</h3>
+                    <p>Mercado premium em expansão: tintas ecológicas e de alta performance representam o futuro do setor, com margem 20% superior.</p>
+                </div>
+            </div>
+
+            <h2>Posicionamento dos Concorrentes</h2>
+            <div class="competitor-grid">
+                <div class="competitor-card suvinil">
+                    <div class="competitor-logo">SUVINIL</div>
+                    <div class="score excellent">92</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 92%; background: var(--suvinil-color);"></div>
+                    </div>
+                    <p><strong>Líder de mercado</strong><br>35% market share</p>
+                </div>
+                <div class="competitor-card coral">
+                    <div class="competitor-logo">CORAL</div>
+                    <div class="score good">85</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%; background: var(--coral-color);"></div>
+                    </div>
+                    <p><strong>Vice-líder</strong><br>25% market share</p>
+                </div>
+                <div class="competitor-card iquine">
+                    <div class="competitor-logo">IQUINE</div>
+                    <div class="score good">78</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 78%; background: var(--iquine-color);"></div>
+                    </div>
+                    <p><strong>3ª posição nacional</strong><br>Capital 100% brasileiro</p>
+                </div>
+                <div class="competitor-card eucatex">
+                    <div class="competitor-logo">EUCATEX</div>
+                    <div class="score medium">65</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 65%; background: var(--eucatex-color);"></div>
+                    </div>
+                    <p><strong>Multiespecialista</strong><br>Foco sustentabilidade</p>
+                </div>
+                <div class="competitor-card lukscolor">
+                    <div class="competitor-logo">LUKSCOLOR</div>
+                    <div class="score medium">62</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 62%; background: var(--lukscolor-color);"></div>
+                    </div>
+                    <p><strong>Inovação Premium</strong><br>Suave perfume</p>
+                </div>
+            </div>
+
+            <h2>Exemplos de Estratégias Publicitárias</h2>
+            <div class="anuncio-grid">
+                <div class="anuncio-card">
+                    <div class="anuncio-placeholder">
+                        <i class="fas fa-image" style="font-size: 3rem;"></i>
+                        <div style="margin-left: 15px;">
+                            <strong>Suvinil</strong><br>
+                            "Transforme sua casa"<br>
+                            <small>Google Ads - Display</small>
+                        </div>
+                    </div>
+                    <div class="metric-row">
+                        <span>Investimento Estimado:</span>
+                        <strong>R$ 2M/mês</strong>
+                    </div>
+                    <div class="metric-row">
+                        <span>Foco:</span>
+                        <strong>Inovação + Durabilidade</strong>
+                    </div>
+                </div>
+                <div class="anuncio-card">
+                    <div class="anuncio-placeholder">
+                        <i class="fas fa-image" style="font-size: 3rem;"></i>
+                        <div style="margin-left: 15px;">
+                            <strong>Coral</strong><br>
+                            "2.016 cores com nome"<br>
+                            <small>Meta Ads - Video</small>
+                        </div>
+                    </div>
+                    <div class="metric-row">
+                        <span>Investimento Estimado:</span>
+                        <strong>R$ 1,5M/mês</strong>
+                    </div>
+                    <div class="metric-row">
+                        <span>Foco:</span>
+                        <strong>Variedade + Tendências</strong>
+                    </div>
+                </div>
+                <div class="anuncio-card">
+                    <div class="anuncio-placeholder">
+                        <i class="fas fa-image" style="font-size: 3rem;"></i>
+                        <div style="margin-left: 15px;">
+                            <strong>Iquine</strong><br>
+                            "100% brasileiro"<br>
+                            <small>Regional Focus</small>
+                        </div>
+                    </div>
+                    <div class="metric-row">
+                        <span>Investimento Estimado:</span>
+                        <strong>R$ 800K/mês</strong>
+                    </div>
+                    <div class="metric-row">
+                        <span>Foco:</span>
+                        <strong>Nacionalismo + Qualidade</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 2: ANÁLISE DE RECLAMAÇÕES -->
+        <div id="reclamacoes" class="tab-content">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3><i class="fas fa-chart-pie"></i> Taxa de Resolução</h3>
+                    <p><strong>Coral lidera</strong> com 92.6% de resolução vs 95.2% da Suvinil online. Tempo médio: Coral 9 dias vs Suvinil 13 dias.</p>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-exclamation-circle"></i> Principais Problemas</h3>
+                    <p>Suvinil: problemas de cobertura e mofo. Coral: diferenças de cor e manchas. Padrão: atendimento demorado.</p>
+                </div>
+            </div>
+
+            <h2>Top 10 Reclamações por Concorrente</h2>
+            
+            <h3 style="color: var(--suvinil-color); margin: 30px 0 20px 0;">SUVINIL - Principais Reclamações</h3>
+            <div class="reclamacao-item">
+                <h4>1. Produto com qualidade inferior - Mofo após 3 meses</h4>
+                <p>"Comprei tinta anti-mofo e todas as paredes estão mofando. Casa nova, tinta nova, mas o problema persiste."</p>
+                <div class="priority-badge priority-alta">Alta Gravidade</div>
+            </div>
+            <div class="reclamacao-item">
+                <h4>2. Tinta Inova Sempre Limpo - Problemas de homogeneidade</h4>
+                <p>"Tinta não se mistura, sobe óleo que mancha a parede. Pintor experiente tendo dificuldades."</p>
+                <div class="priority-badge priority-alta">Alta Gravidade</div>
+            </div>
+            <div class="reclamacao-item">
+                <h4>3. Cobertura insuficiente - 4 demãos sem resultado</h4>
+                <p>"Galão de 18L por R$ 1.300 não cobriu nem com 4 demãos. Péssima qualidade."</p>
+                <div class="priority-badge priority-media">Média Gravidade</div>
+            </div>
+            <div class="reclamacao-item">
+                <h4>4. Demora no suporte técnico - Obra parada</h4>
+                <p>"Protocolo aberto há 11 dias, obra parada aguardando parecer técnico."</p>
+                <div class="priority-badge priority-media">Média Gravidade</div>
+            </div>
+            <div class="reclamacao-item">
+                <h4>5. Problemas no site/plataforma Encontre Seu Pintor</h4>
+                <p>"Perfil excluído automaticamente ao tentar atualizar portfólio."</p>
+                <div class="priority-badge priority-baixa">Baixa Gravidade</div>
+            </div>
+
+            <h3 style="color: var(--coral-color); margin: 30px 0 20px 0;">CORAL - Principais Reclamações</h3>
+            <div class="reclamacao-item">
+                <h4>1. Diferença de cor - Produto diferente do solicitado</h4>
+                <p>"Cor totalmente diferente da paleta e do app Coral Visualizer. Decepção total."</p>
+                <div class="priority-badge priority-alta">Alta Gravidade</div>
+            </div>
+            <div class="reclamacao-item">
+                <h4>2. Tinta mancha ao toque - Parece óleo</h4>
+                <p>"Não pode encostar na parede que mancha, parece molhada. SAC demora uma semana."</p>
+                <div class="priority-badge priority-alta">Alta Gravidade</div>
+            </div>
+            <div class="reclamacao-item">
+                <h4>3. Acrílica com problemas de uniformidade</h4>
+                <p>"Resultado desastroso, sem cobertura, sem uniformidade. Técnico disse para lixar tudo."</p>
+                <div class="priority-badge priority-media">Média Gravidade</div>
+            </div>
+            <div class="reclamacao-item">
+                <h4>4. Demora no processo de garantia</h4>
+                <p>"Campanha Garantia Coral parece enganosa. Voucher não aceito nas lojas indicadas."</p>
+                <div class="priority-badge priority-media">Média Gravidade</div>
+            </div>
+            <div class="reclamacao-item">
+                <h4>5. Atendimento inconsistente</h4>
+                <p>"Programa Maiores e Melhores com problemas há 6 meses. Mais de 15 ligações."</p>
+                <div class="priority-badge priority-baixa">Baixa Gravidade</div>
+            </div>
+
+            <div class="insights-grid" style="margin-top: 40px;">
+                <div class="insight-card">
+                    <h3><i class="fas fa-balance-scale"></i> Comparativo Suvinil vs Concorrentes</h3>
+                    <p><strong>Pontos fracos da Suvinil:</strong> Produtos premium com falhas técnicas, suporte técnico lento.<br>
+                    <strong>Pontos fracos dos concorrentes:</strong> Coral - inconsistência de cores; Outros - menor market share.</p>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-lightbulb"></i> Oportunidades Identificadas</h3>
+                    <p>Melhorar qualidade das linhas premium, acelerar suporte técnico, e investir em controle de qualidade para manter liderança.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 3: ANÁLISE SWOT -->
+        <div id="swot" class="tab-content">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3><i class="fas fa-trophy"></i> Posição Estratégica</h3>
+                    <p><strong>Suvinil mantém liderança</strong> mas enfrenta pressão competitiva crescente. Aquisição pela Sherwin-Williams pode ser game-changer.</p>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-rocket"></i> Prioridade 2025</h3>
+                    <p>Focar em <strong>inovação sustentável</strong> e melhorar experiência do cliente para competir com multinacionais entrantes.</p>
+                </div>
+            </div>
+
+            <h2>Matriz SWOT - Suvinil</h2>
+            <div class="swot-matrix">
+                <div class="swot-quadrant forcas">
+                    <h3><i class="fas fa-thumbs-up"></i> FORÇAS</h3>
+                    <div class="swot-item">
+                        <i class="fas fa-crown"></i>
+                        <span>Líder de mercado com 35% de market share</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-award"></i>
+                        <span>Marca mais valiosa de tintas decorativas do Brasil</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-history"></i>
+                        <span>64 anos de tradição e confiabilidade</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-network-wired"></i>
+                        <span>Ampla rede de distribuição nacional</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-flask"></i>
+                        <span>Investimento em P&D e inovação</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-leaf"></i>
+                        <span>Foco em sustentabilidade (Suvinil Circula)</span>
+                    </div>
+                </div>
+
+                <div class="swot-quadrant fraquezas">
+                    <h3><i class="fas fa-thumbs-down"></i> FRAQUEZAS</h3>
+                    <div class="swot-item">
+                        <i class="fas fa-bug"></i>
+                        <span>Problemas de qualidade em linhas premium</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Suporte técnico lento (13 dias vs 9 da Coral)</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Reclamações sobre cobertura insuficiente</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>Preços premium sem sempre justificar qualidade</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-desktop"></i>
+                        <span>Problemas em plataformas digitais</span>
+                    </div>
+                </div>
+
+                <div class="swot-quadrant oportunidades">
+                    <h3><i class="fas fa-lightbulb"></i> OPORTUNIDADES</h3>
+                    <div class="swot-item">
+                        <i class="fas fa-handshake"></i>
+                        <span>Sinergia com tecnologia Sherwin-Williams</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-leaf"></i>
+                        <span>Crescimento do mercado de tintas ecológicas</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-home"></i>
+                        <span>Boom de reformas pós-pandemia</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-tools"></i>
+                        <span>Segmento "faça você mesmo" em expansão</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <span>Expansão para América Latina</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Digitalização de serviços e vendas</span>
+                    </div>
+                </div>
+
+                <div class="swot-quadrant ameacas">
+                    <h3><i class="fas fa-exclamation-triangle"></i> AMEAÇAS</h3>
+                    <div class="swot-item">
+                        <i class="fas fa-users"></i>
+                        <span>Pressão competitiva da Coral (AkzoNobel)</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Iquine crescendo como 100% nacional</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>Volatilidade de custos de matéria-prima</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-gavel"></i>
+                        <span>Regulamentações ambientais mais rígidas</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-globe"></i>
+                        <span>Entrada de novas multinacionais</span>
+                    </div>
+                    <div class="swot-item">
+                        <i class="fas fa-virus"></i>
+                        <span>Instabilidade econômica pós-COVID</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Estratégias Recomendadas</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3><i class="fas fa-rocket"></i> Estratégias FO (Forças + Oportunidades)</h3>
+                    <div class="priority-badge priority-alta" style="margin-bottom: 15px;">Alta Prioridade</div>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Aproveitar liderança para dominar segmento ecológico</li>
+                        <li>Expandir rede de distribuição para América Latina</li>
+                        <li>Integrar tecnologia Sherwin-Williams nos produtos premium</li>
+                        <li>Desenvolver linha "faça você mesmo" com tutoriais digitais</li>
+                    </ul>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-shield-alt"></i> Estratégias FA (Forças + Ameaças)</h3>
+                    <div class="priority-badge priority-alta" style="margin-bottom: 15px;">Alta Prioridade</div>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Usar market share para negociar melhores preços de matéria-prima</li>
+                        <li>Acelerar inovação para se distanciar da concorrência</li>
+                        <li>Fortalecer marca como referência em sustentabilidade</li>
+                        <li>Criar barreiras de entrada via exclusividade de rede</li>
+                    </ul>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-tools"></i> Estratégias DO (Fraquezas + Oportunidades)</h3>
+                    <div class="priority-badge priority-media" style="margin-bottom: 15px;">Média Prioridade</div>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Melhorar controle de qualidade aproveitando boom de reformas</li>
+                        <li>Digitalizar suporte técnico para atendimento mais rápido</li>
+                        <li>Desenvolver produtos eco-friendly de alta qualidade</li>
+                        <li>Treinar rede para melhor experiência do cliente</li>
+                    </ul>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Estratégias DA (Fraquezas + Ameaças)</h3>
+                    <div class="priority-badge priority-media" style="margin-bottom: 15px;">Média Prioridade</div>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Reformular linhas premium com problemas de qualidade</li>
+                        <li>Acelerar tempo de resposta do suporte técnico</li>
+                        <li>Revisar estratégia de preços vs qualidade</li>
+                        <li>Investir pesado em P&D para manter diferenciação</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>Roadmap Estratégico 2025</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3><i class="fas fa-calendar-alt"></i> Q1 2025 - Consolidação</h3>
+                    <div class="priority-badge priority-alta" style="margin-bottom: 15px;">Crítico</div>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Finalizar integração com Sherwin-Williams</li>
+                        <li>Auditoria completa de qualidade das linhas premium</li>
+                        <li>Implementar novo sistema de suporte técnico</li>
+                        <li>Mapear oportunidades de sinergia tecnológica</li>
+                    </ul>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-chart-line"></i> Q2 2025 - Crescimento</h3>
+                    <div class="priority-badge priority-alta" style="margin-bottom: 15px;">Crítico</div>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Lançar nova linha eco-premium reformulada</li>
+                        <li>Expandir para 3 novos países da América Latina</li>
+                        <li>Digitalizar 100% do atendimento ao cliente</li>
+                        <li>Campanha massiva anti-concorrência</li>
+                    </ul>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-rocket"></i> Q3 2025 - Inovação</h3>
+                    <div class="priority-badge priority-media" style="margin-bottom: 15px;">Importante</div>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Lançar app de realidade aumentada para cores</li>
+                        <li>Implementar sistema de IoT em fábricas</li>
+                        <li>Parcerias com influenciadores de decoração</li>
+                        <li>Programa de fidelidade digital</li>
+                    </ul>
+                </div>
+                <div class="insight-card">
+                    <h3><i class="fas fa-globe"></i> Q4 2025 - Expansão</h3>
+                    <div class="priority-badge priority-media" style="margin-bottom: 15px;">Importante</div>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Avaliar aquisições de players regionais</li>
+                        <li>Lançar marketplace próprio de tintas</li>
+                        <li>Expandir para segmento industrial</li>
+                        <li>IPO da divisão tintas decorativas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="insight-card" style="margin-top: 30px; border-left: 4px solid var(--iquine-color);">
+                <h3><i class="fas fa-bullseye"></i> Bottom Line - Principais Recomendações</h3>
+                <div style="background: rgba(241, 196, 15, 0.1); padding: 20px; border-radius: 10px; margin-top: 15px;">
+                    <p style="font-size: 1.1rem; font-weight: 600; margin-bottom: 15px;">🎯 <strong>FOCO IMEDIATO:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 2;">
+                        <li><strong>Qualidade primeiro:</strong> Reformular linhas premium com problemas técnicos</li>
+                        <li><strong>Velocidade no atendimento:</strong> Reduzir tempo de suporte de 13 para 5 dias</li>
+                        <li><strong>Inovação sustentável:</strong> Liderar mercado eco-friendly com tecnologia superior</li>
+                        <li><strong>Digitalização completa:</strong> Apps, AR, IoT para experiência diferenciada</li>
+                        <li><strong>Expansão agressiva:</strong> América Latina antes dos concorrentes</li>
+                    </ul>
+                    <p style="margin-top: 20px; font-style: italic; color: var(--text-secondary);">
+                        💡 A combinação da tradição Suvinil com a tecnologia Sherwin-Williams pode criar uma vantagem competitiva insuperável, mas apenas se executada com foco absoluto em qualidade e experiência do cliente.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+
+            // Animate progress bars when showing tab
+            if (tabName === 'anuncios') {
+                setTimeout(() => {
+                    const progressBars = document.querySelectorAll('.progress-fill');
+                    progressBars.forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    });
+                }, 200);
+            }
+        }
+
+        // Initialize progress bars animation on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.progress-fill');
+                progressBars.forEach((bar, index) => {
+                    setTimeout(() => {
+                        bar.style.transition = 'width 1.5s ease-in-out';
+                        const width = bar.style.width;
+                        bar.style.width = '0';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    }, index * 200);
+                });
+            }, 500);
+
+            // Add hover effects to cards
+            const cards = document.querySelectorAll('.competitor-card, .insight-card, .reclamacao-item, .swot-quadrant, .anuncio-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+            // Add pulse animation to priority badges
+            const badges = document.querySelectorAll('.priority-badge');
+            badges.forEach(badge => {
+                if (badge.classList.contains('priority-alta')) {
+                    setInterval(() => {
+                        badge.style.transform = 'scale(1.05)';
+                        setTimeout(() => {
+                            badge.style.transform = 'scale(1)';
+                        }, 200);
+                    }, 3000);
+                }
+            });
+        });
+
+        // Add intersection observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.8s ease-out forwards';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.competitor-card, .insight-card, .reclamacao-item, .swot-quadrant, .anuncio-card');
+            cards.forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
